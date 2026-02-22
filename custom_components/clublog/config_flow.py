@@ -7,14 +7,31 @@ import re
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
+from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from .const import (
     CONF_API_KEY,
     CONF_APP_PASSWORD,
     CONF_CALLSIGN,
     CONF_EMAIL,
+    CONF_TRACKED_BANDS,
+    CONF_WANTED_THRESHOLD,
+    DEFAULT_TRACKED_BANDS,
+    DEFAULT_WANTED_THRESHOLD,
     DOMAIN,
+    HF_BANDS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -26,6 +43,12 @@ class ClubLogConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for ClubLog."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:  # noqa: ARG004
+        """Get the options flow for this handler."""
+        return ClubLogOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -64,5 +87,60 @@ class ClubLogConfigFlow(ConfigFlow, domain=DOMAIN):
                 }
             ),
             errors=errors,
+        )
+
+
+class ClubLogOptionsFlow(OptionsFlow):
+    """Handle ClubLog options."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Manage the options."""
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+
+        options = self.config_entry.options
+
+        threshold_options = [
+            SelectOptionDict(value="any", label="Any (not worked)"),
+            SelectOptionDict(value="unconfirmed", label="Unconfirmed (not QSL/LoTW)"),
+            SelectOptionDict(value="unverified", label="Unverified (not LoTW)"),
+        ]
+
+        band_options = [
+            SelectOptionDict(value=band, label=band.upper())
+            for band in HF_BANDS
+        ]
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        CONF_WANTED_THRESHOLD,
+                        default=options.get(
+                            CONF_WANTED_THRESHOLD, DEFAULT_WANTED_THRESHOLD
+                        ),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=threshold_options,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_TRACKED_BANDS,
+                        default=options.get(
+                            CONF_TRACKED_BANDS, DEFAULT_TRACKED_BANDS
+                        ),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=band_options,
+                            multiple=True,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                }
+            ),
         )
 

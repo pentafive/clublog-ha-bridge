@@ -32,8 +32,10 @@ from config import (
     MATRIX_INTERVAL,
     MOST_WANTED_INTERVAL,
     MY_CALLSIGN,
+    TRACKED_BANDS,
     USER_AGENT,
     VERSION,
+    WANTED_THRESHOLD,
     WATCH_INTERVAL,
 )
 
@@ -278,6 +280,45 @@ def compute_dxcc_stats(matrix: dict) -> tuple[int, int, int]:
     return len(worked), len(confirmed), len(verified)
 
 
+# Shared state for cross-endpoint data (most_wanted needed by matrix processing)
+_shared_data: dict = {"most_wanted": {}}
+
+
+def compute_wanted_list(
+    matrix: dict,
+    dxcc_universe: set,
+    bands: list,
+    threshold: str = "any",
+) -> set:
+    """Compute DXCC/band pairs still needed.
+
+    Mirrors custom_components/clublog/wanted.py — duplicated here because
+    Docker mode cannot import from custom_components/.
+    """
+    if not dxcc_universe or not bands:
+        return set()
+    needed = set()
+    bands_lower = [b.lower() for b in bands]
+    for dxcc_id in dxcc_universe:
+        entity_bands = matrix.get(dxcc_id, {})
+        for band in bands_lower:
+            status = entity_bands.get(band)
+            if threshold == "any":
+                if status is None:
+                    needed.add((dxcc_id, band))
+            elif threshold == "unconfirmed":
+                if status not in (1, 3):
+                    needed.add((dxcc_id, band))
+            elif threshold == "unverified" and status != 3:
+                needed.add((dxcc_id, band))
+    return needed
+
+
+def format_wanted_list(wanted: set) -> str:
+    """Format wanted set to comma-separated string."""
+    return ",".join(f"{dxcc}:{band}" for dxcc, band in sorted(wanted))
+
+
 # ---------------------------------------------------------------------------
 # Main loop
 # ---------------------------------------------------------------------------
@@ -290,9 +331,11 @@ def main():
     client = connect_mqtt()
     log.info("Connected to MQTT broker at %s:%d", HA_MQTT_BROKER, HA_MQTT_PORT)
 
+    # Order matters: most_wanted must precede matrix so DXCC universe
+    # is populated before wanted list computation in _process_matrix().
     intervals = {
-        "matrix": MATRIX_INTERVAL,
         "most_wanted": MOST_WANTED_INTERVAL,
+        "matrix": MATRIX_INTERVAL,
         "watch": WATCH_INTERVAL,
         "expeditions": EXPEDITIONS_INTERVAL,
         "livestreams": LIVESTREAMS_INTERVAL,
@@ -454,10 +497,33 @@ def _process_matrix(client: mqtt.Client) -> None:
     )
     log.info("DXCC matrix: %d worked, %d confirmed, %d verified", w, c, v)
 
+    # Wanted list (v0.3.0)
+    most_wanted = _shared_data.get("most_wanted", {})
+    dxcc_universe = set(most_wanted.values()) if most_wanted else set()
+    wanted = compute_wanted_list(
+        matrix, dxcc_universe, TRACKED_BANDS, WANTED_THRESHOLD
+    )
+    wanted_str = format_wanted_list(wanted)
+    needed_count = len({dxcc for dxcc, _ in wanted})
+    publish_sensor(
+        client, "dxcc_needed_count", "DXCC Needed", needed_count,
+        unit="entities", icon="mdi:earth-minus", state_class="measurement",
+    )
+    publish_sensor(
+        client, "dxcc_needed_band_count", "DXCC Needed Bands", len(wanted),
+        unit="slots", icon="mdi:format-list-checks", state_class="measurement",
+        attributes={"wanted_list": wanted_str} if wanted_str else None,
+    )
+    log.info(
+        "Wanted list: %d entities, %d band slots (threshold=%s)",
+        needed_count, len(wanted), WANTED_THRESHOLD,
+    )
+
 
 def _process_most_wanted(client: mqtt.Client) -> None:
     """Fetch and publish most wanted data."""
     wanted = fetch_most_wanted()
+    _shared_data["most_wanted"] = wanted or {}
     top_10 = dict(list(wanted.items())[:10]) if wanted else {}
     publish_sensor(
         client, "most_wanted_count", "Most Wanted Entities", len(wanted),
@@ -527,7 +593,11 @@ def _process_activity(client: mqtt.Client) -> None:
     activity = fetch_activity()
     band_totals = (
         {
-            f"band_{band}": sum(hours) if isinstance(hours, list) else hours
+            f"band_{band}": (
+                sum(v for k, v in hours.items() if k != "count" and isinstance(v, (int, float)))
+                if isinstance(hours, dict)
+                else (sum(hours) if isinstance(hours, list) else hours)
+            )
             for band, hours in activity.items()
         }
         if activity

@@ -30,6 +30,22 @@
       "already_configured": "This callsign is already configured"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wanted List Settings",
+        "description": "Configure DXCC wanted list generation for pskr-ha-bridge and wspr-ha-bridge.",
+        "data": {
+          "wanted_threshold": "Confirmation Threshold",
+          "tracked_bands": "Tracked Bands"
+        },
+        "data_description": {
+          "wanted_threshold": "What counts as 'worked enough' — Any (any status), Unconfirmed (need QSL/LoTW), Unverified (need LoTW)",
+          "tracked_bands": "HF bands to include in the wanted list"
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "dxcc_worked_total": {
@@ -40,6 +56,12 @@
       },
       "dxcc_verified_total": {
         "name": "DXCC Verified"
+      },
+      "dxcc_needed_count": {
+        "name": "DXCC Needed"
+      },
+      "dxcc_needed_band_count": {
+        "name": "DXCC Needed Bands"
       },
       "active_expeditions": {
         "name": "Active Expeditions"

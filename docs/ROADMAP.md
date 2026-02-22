@@ -2,27 +2,26 @@
 
 Future enhancements for clublog-ha-bridge.
 
-## Pre-Publication (before v0.2.0 release)
+## Pre-Publication (completed v0.2.0)
 
-*Awaiting G7VJR approval on brand assets (sent 2026-02-05)*
+- [x] **Non-affiliation statement** — Clear statement in README
+- [x] **ClubLog attribution** — Credit Michael Wells (G7VJR) as ClubLog creator/maintainer
+- [x] **ClubLog site link** — Link to [clublog.org](https://clublog.org) in README and docs
+- [x] **Donate page link** — Link to G7VJR's donate page
+- [x] **Brand asset approval** — G7VJR approved (2026-02-06)
+- [x] **Push to Forgejo** — Published to Forgejo + GitHub
+- [x] **Unit tests** — 125 tests, all passing
+- [x] **PII scrub** — Complete
 
-- [ ] **Non-affiliation statement** — Clear statement in README that clublog-ha-bridge is an independent community project, not affiliated with or endorsed by ClubLog
-- [ ] **ClubLog attribution** — Credit Michael Wells (G7VJR) as ClubLog creator/maintainer
-- [ ] **ClubLog site link** — Link to [clublog.org](https://clublog.org) in README and docs
-- [ ] **Donate page link** — Link to G7VJR's donate page so users can support ClubLog directly
-- [ ] **Brand asset approval** — Confirm G7VJR is happy with icon/logo use of ClubLog globe
-- [ ] **Push to Forgejo** — Review and push to git.pentafive.net
-- [ ] **Unit tests** — Basic test coverage for API client and sensor definitions
-- [ ] **PII scrub** — Final check for IPs, paths, credentials in code and git history
-
-## v0.3.0 — Wanted List Generation
+## v0.3.0 — Wanted List Generation (completed)
 
 *Core feature: compute "still needed" DXCC/band combos from ClubLog matrix*
 
-- [ ] **Wanted list computation** — Derive needed DXCC/band combos from DXCC matrix data
-- [ ] **Wanted list export** — Write file for pskr-ha-bridge and wspr-ha-bridge consumption
-- [ ] **Wanted list sensors** — Count of needed entities, progress percentage
-- [ ] **Cross-bridge integration** — Document file format and mount paths for pskr/wspr
+- [x] **Wanted list computation** — Derive needed DXCC/band combos from DXCC matrix data
+- [x] **Wanted list sensors** — DXCC Needed (entities) + DXCC Needed Bands (slots with wanted_list attribute)
+- [x] **Options Flow** — Confirmation threshold (any/unconfirmed/unverified) + tracked bands
+- [x] **Cross-bridge integration** — Output format compatible with pskr's `parse_wanted_list()`
+- [x] **Docker parity** — WANTED_THRESHOLD and TRACKED_BANDS env vars
 
 ## v0.4.0 — Livestream & Expedition Alerting
 
@@ -33,7 +32,8 @@ Future enhancements for clublog-ha-bridge.
 ## v0.5.0 — Adaptive Polling
 
 - [ ] **Adaptive watch.php refresh** — Faster polling for active expeditions, slower for general callsigns (per G7VJR suggestion)
-- [ ] **Rate limit detection** — Back off gracefully on 403, alert user
+- [x] **Rate limit detection** — 403 circuit breaker implemented in v0.2.0 (immediate stop, user alert)
+- [ ] **Adaptive backoff** — Progressive retry delays after transient errors
 
 ## v1.0.0 — Stable Release
 
@@ -51,6 +51,15 @@ Future enhancements for clublog-ha-bridge.
 - [ ] **LoTW cross-reference** — Compare ClubLog confirmations with LoTW status
 
 ## Completed
+
+### v0.3.0 (2026-02-22)
+- [x] Wanted list computation from DXCC matrix + most_wanted universe
+- [x] 2 new sensors (DXCC Needed, DXCC Needed Bands)
+- [x] Options Flow for threshold + band selection
+- [x] Docker parity with env vars
+- [x] 25 unit tests for wanted list logic
+- [x] Fixed endpoint ordering race condition (most_wanted before matrix)
+- [x] Fixed band activity attribute format (dict hourly counts → integer sums)
 
 ### v0.2.0 (2026-02-05)
 - [x] All 6 ClubLog API endpoints implemented
@@ -71,4 +80,4 @@ Future enhancements for clublog-ha-bridge.
 
 ---
 
-*Last updated: 2026-02-05*
+*Last updated: 2026-02-22*

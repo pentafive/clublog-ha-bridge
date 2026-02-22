@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-02-22
+
+### Added
+- **DXCC Wanted List** — Computes "still needed" DXCC/band pairs from your DXCC matrix
+- **DXCC Needed sensor** — Count of unique DXCC entities with at least one needed band
+- **DXCC Needed Bands sensor** — Total DXCC/band slots still needed (wanted list in attributes)
+- **Options Flow** — Configure confirmation threshold and tracked bands via HA UI
+- **Three confirmation thresholds** — Any (not worked), Unconfirmed (not QSL/LoTW), Unverified (not LoTW)
+- **Band selection** — Choose which HF bands to include in the wanted list
+- **Cross-bridge integration** — Output format compatible with pskr-ha-bridge's `parse_wanted_list()`
+- **Docker parity** — `WANTED_THRESHOLD` and `TRACKED_BANDS` env vars for Docker mode
+
+### Fixed
+- **Endpoint ordering** — Most wanted now always fetches before DXCC matrix, ensuring the DXCC universe is populated before wanted list computation on the first poll cycle
+- **Band activity attributes** — Per-band QSO totals now correctly sum hourly counts from the API's dict format (was returning raw dicts instead of integer totals)
+
 ## [0.2.1] - 2026-02-06
 
 ### Fixed

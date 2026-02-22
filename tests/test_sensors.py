@@ -39,6 +39,15 @@ SENSORS = {
     "dxcc_verified_total": {
         "value_fn": lambda data: data.dxcc_verified_total,
     },
+    "dxcc_needed_count": {
+        "value_fn": lambda data: data.dxcc_needed_count,
+    },
+    "dxcc_needed_band_count": {
+        "value_fn": lambda data: data.dxcc_needed_band_count,
+        "attr_fn": lambda data: {"wanted_list": data.dxcc_wanted_list}
+        if data.dxcc_wanted_list
+        else None,
+    },
     "active_expeditions": {
         "value_fn": lambda data: len(data.expeditions),
         "attr_fn": lambda data: {
@@ -319,8 +328,8 @@ class TestApiErrorsSensor:
 class TestSensorCompleteness:
     """Verify sensor suite completeness."""
 
-    def test_12_sensors_defined(self):
-        assert len(SENSORS) == 12
+    def test_14_sensors_defined(self):
+        assert len(SENSORS) == 14
 
     def test_all_have_value_fn(self):
         for key, desc in SENSORS.items():

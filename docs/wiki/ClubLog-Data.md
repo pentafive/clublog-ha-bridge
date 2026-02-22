@@ -59,7 +59,7 @@ Returns detailed activity data for a callsign:
 | Field | Description |
 |-------|-------------|
 | `clublog_info.total_qsos` | Total QSOs uploaded to ClubLog |
-| `clublog_info.last_upload` | Timestamp of last log upload |
+| `clublog_info.last_clublog_upload` | Timestamp of last log upload |
 | `is_expedition` | Whether callsign is flagged as expedition |
 | `has_oqrs` | Whether OQRS (Online QSL Request System) is enabled |
 | QSOs by band/mode | 24-hour breakdown |
@@ -153,6 +153,47 @@ ClubLog enforces strict rate limits:
 - All intervals include **±10% jitter** to prevent synchronized polling bursts
 - The coordinator uses **staggered initial fetches** (5-second offsets) to avoid startup burst
 
+## Wanted List Computation (v0.3.0)
+
+The integration computes a "still needed" list by comparing your DXCC matrix against the ClubLog most wanted universe (~340 entities). For each entity in the universe, and for each tracked band, it checks whether the matrix entry meets your configured threshold.
+
+### Confirmation Thresholds
+
+| Threshold | Needed If... | Use Case |
+|-----------|-------------|----------|
+| **Any** | Not present in matrix at all | "I haven't worked this entity on this band" |
+| **Unconfirmed** | Status is not 1 (confirmed) or 3 (verified) | "I need a QSL or LoTW confirmation" |
+| **Unverified** | Status is not 3 (verified) | "I need LoTW verification" |
+
+### Example
+
+Say you have 81 DXCC entities worked, 46 confirmed, and you're tracking 6 bands (160m, 80m, 40m, 20m, 15m, 10m) with threshold "Any":
+
+- The most wanted universe has ~340 entities
+- If none of your 81 worked entities overlap with the most wanted list (common for stations that have mostly worked easily available entities), the result is 340 needed entities x 6 bands = **2040 band slots**
+- As you work new entities on specific bands, the count drops — each successful QSO on a tracked band removes one slot from the list
+- Switching to threshold "Unconfirmed" would also include entities you've worked but haven't gotten QSL/LoTW confirmation for
+
+### Output Format
+
+The wanted list is stored as a comma-separated string in the `wanted_list` attribute of the DXCC Needed Bands sensor:
+
+```
+1:20m,1:40m,10:20m,10:40m,100:20m,100:40m,150:40m,339:15m,339:20m
+```
+
+Each pair is `DXCC_ADIF_CODE:band` (lowercase, sorted). This format is directly compatible with pskr-ha-bridge's `parse_wanted_list()` function.
+
+### Configuration
+
+**HACS:** Settings > Devices & Services > ClubLog > Configure
+- **Confirmation Threshold** — What counts as "worked enough"
+- **Tracked Bands** — Which HF bands to include
+
+**Docker:** Environment variables
+- `WANTED_THRESHOLD=any` (any | unconfirmed | unverified)
+- `TRACKED_BANDS=160m,80m,40m,20m,15m,10m`
+
 ## Cross-Project Integration
 
 ClubLog data powers the "wanted list" concept across related bridges:
@@ -160,13 +201,21 @@ ClubLog data powers the "wanted list" concept across related bridges:
 ```
 clublog-ha-bridge (DXCC matrix)
   → compute "still needed" DXCC/band combinations
-  → export wanted list
+  → wanted list in sensor attributes
       ↓
 pskr-ha-bridge (filters PSKReporter spots for wanted entities)
 wspr-ha-bridge (filters WSPR propagation data for wanted entities)
 ```
 
-This enables automations like: "Alert me when PSKReporter spots a station in a DXCC entity I haven't confirmed on 20m."
+**End-to-end example:**
+1. ClubLog matrix shows you haven't worked DXCC entity 339 (Scarborough Reef) on 20m
+2. The wanted list includes `339:20m`
+3. pskr-ha-bridge receives a PSKReporter spot for a station in entity 339 on 20m
+4. pskr-ha-bridge fires a `pskr_wanted_spot` event
+5. Your HA automation sends a push notification: "Scarborough Reef on 20m — BS7H, SNR 12dB"
+6. You tune to the frequency and make the QSO
+
+This same flow works with wspr-ha-bridge for WSPR propagation alerts — "propagation detected to entity 339 on 20m" tells you the band is open even before spots appear.
 
 ## Related Resources
 

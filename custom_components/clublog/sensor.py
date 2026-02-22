@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
     SensorStateClass,
@@ -55,6 +56,26 @@ SENSOR_DESCRIPTIONS: tuple[ClubLogSensorEntityDescription, ...] = (
         native_unit_of_measurement="entities",
         icon="mdi:earth-arrow-right",
         value_fn=lambda data: data.dxcc_verified_total,
+    ),
+    # --- Wanted List (v0.3.0) ---
+    ClubLogSensorEntityDescription(
+        key="dxcc_needed_count",
+        translation_key="dxcc_needed_count",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement="entities",
+        icon="mdi:earth-minus",
+        value_fn=lambda data: data.dxcc_needed_count,
+    ),
+    ClubLogSensorEntityDescription(
+        key="dxcc_needed_band_count",
+        translation_key="dxcc_needed_band_count",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement="slots",
+        icon="mdi:format-list-checks",
+        value_fn=lambda data: data.dxcc_needed_band_count,
+        attr_fn=lambda data: {"wanted_list": data.dxcc_wanted_list}
+        if data.dxcc_wanted_list
+        else None,
     ),
     # --- Expeditions ---
     ClubLogSensorEntityDescription(
@@ -123,6 +144,7 @@ SENSOR_DESCRIPTIONS: tuple[ClubLogSensorEntityDescription, ...] = (
     ClubLogSensorEntityDescription(
         key="watch_last_upload",
         translation_key="watch_last_upload",
+        device_class=SensorDeviceClass.TIMESTAMP,
         icon="mdi:cloud-upload",
         value_fn=lambda data: (
             data.watch.get("clublog_info", {}).get("last_clublog_upload")
@@ -156,7 +178,11 @@ SENSOR_DESCRIPTIONS: tuple[ClubLogSensorEntityDescription, ...] = (
         icon="mdi:sine-wave",
         value_fn=lambda data: len(data.activity) if data.activity else 0,
         attr_fn=lambda data: {
-            f"band_{band}": sum(hours) if isinstance(hours, list) else hours
+            f"band_{band}": (
+                sum(v for k, v in hours.items() if k != "count" and isinstance(v, (int, float)))
+                if isinstance(hours, dict)
+                else (sum(hours) if isinstance(hours, list) else hours)
+            )
             for band, hours in data.activity.items()
         }
         if data.activity

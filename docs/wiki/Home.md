@@ -10,9 +10,17 @@ Welcome to the ClubLog HA Bridge wiki!
 
 ## Quick Links
 
-- [Dashboard Examples](Dashboard-Examples) - Lovelace card configurations
+- [Dashboard Examples](Dashboard-Examples) - Lovelace cards, use cases, and automations
 - [Troubleshooting](Troubleshooting) - Common issues and solutions
 - [ClubLog Data](ClubLog-Data) - Understanding ClubLog API data
+
+## Why Use This?
+
+- **DXCC Progress at a Glance** — See worked/confirmed/verified counts on your HA dashboard instead of logging into clublog.org
+- **Wanted List for Spot Filtering** — Automatically generate "still needed" DXCC/band pairs that feed into [pskr-ha-bridge](https://github.com/pentafive/pskr-ha-bridge) and [wspr-ha-bridge](https://github.com/pentafive/wspr-ha-bridge) for filtered spot alerting
+- **DXpedition Awareness** — Active expeditions appear automatically; combine with the wanted list for "rare one I need is on the air" alerts
+- **Milestone Tracking** — Automated notifications when you hit DXCC milestones (100 confirmed, Honor Roll, etc.)
+- **Station Health Dashboard** — Combine with pskr, wspr, and web888 bridges for a single pane of glass showing your complete station status
 
 ## Getting Started
 
@@ -46,13 +54,15 @@ You need four pieces of information from ClubLog:
 
 ## Sensors Overview
 
-### DXCC Progress (3 sensors)
+### DXCC Progress (5 sensors)
 
 | Sensor | Description |
 |--------|-------------|
 | DXCC Worked | Total DXCC entities with at least one QSO logged |
 | DXCC Confirmed | Total DXCC entities confirmed (QSL received) |
 | DXCC Verified | Total DXCC entities verified via LoTW |
+| DXCC Needed | Unique DXCC entities with at least one needed band |
+| DXCC Needed Bands | Total DXCC/band slots still needed (wanted list in attributes) |
 
 ### Expeditions & Community (3 sensors)
 
@@ -97,12 +107,30 @@ All intervals include ±10% random jitter to avoid synchronized polling bursts, 
 | Expeditions | 60 min | Active DXpedition list |
 | Livestreams | 10 min | Active livestream list |
 
-## What's New in v0.2.0
+## What's New
+
+### v0.3.0
+
+- **DXCC Wanted List** — Computes "still needed" DXCC/band pairs from your matrix
+- **2 new sensors** — DXCC Needed (entities) + DXCC Needed Bands (slots with wanted_list attribute)
+- **Options Flow** — Configure confirmation threshold (Any/Unconfirmed/Unverified) and tracked bands via HA UI
+- **Cross-bridge integration** — Output format compatible with pskr-ha-bridge's `parse_wanted_list()`
+- **Docker env vars** — `WANTED_THRESHOLD` and `TRACKED_BANDS` for Docker mode
+- **Bug fixes** — Endpoint ordering race condition, band activity attribute format
+
+### v0.2.1
+
+- **Initial fetch fix** — All endpoints now fetch on first coordinator cycle (was: only matrix fetched, others waited 5 minutes)
+- **Watch key fix** — API uses `last_clublog_upload`, not `last_upload` (verified against live API)
+- **Null response guards** — Prevents crash if API returns empty body
+- **Buy Me a Coffee** — Support link in README and wiki
+
+### v0.2.0
 
 - **12 sensors + 1 binary sensor** (was 3 sensors)
 - **All 6 ClubLog endpoints** polled (was 3)
 - **Polling jitter** on all intervals (per G7VJR)
-- **User-Agent header** on all API requests (`clublog-ha-bridge/0.2.0`)
+- **User-Agent header** on all API requests (`clublog-ha-bridge/0.2.1`)
 - **Device grouping** — all sensors grouped under one "ClubLog" device in HA
 - **Rich attributes** — expedition lists, most wanted top 10, per-band activity, livestream URLs
 - **Per-endpoint error tracking** — individual endpoint health in binary sensor attributes

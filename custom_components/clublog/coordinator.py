@@ -27,17 +27,22 @@ from .const import (
     CONF_APP_PASSWORD,
     CONF_CALLSIGN,
     CONF_EMAIL,
+    CONF_TRACKED_BANDS,
+    CONF_WANTED_THRESHOLD,
     DEFAULT_ACTIVITY_INTERVAL,
     DEFAULT_EXPEDITIONS_INTERVAL,
     DEFAULT_LIVESTREAMS_INTERVAL,
     DEFAULT_MATRIX_INTERVAL,
     DEFAULT_MOST_WANTED_INTERVAL,
+    DEFAULT_TRACKED_BANDS,
+    DEFAULT_WANTED_THRESHOLD,
     DEFAULT_WATCH_INTERVAL,
     DOMAIN,
     JITTER_FACTOR,
     MIN_COORDINATOR_INTERVAL,
     USER_AGENT,
 )
+from .wanted import compute_wanted_list, format_wanted_list
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,11 +54,13 @@ ENDPOINT_EXPEDITIONS = "expeditions"
 ENDPOINT_LIVESTREAMS = "livestreams"
 ENDPOINT_ACTIVITY = "activity"
 
-# Map endpoint names to their configured intervals
+# Map endpoint names to their configured intervals.
+# Order matters: most_wanted must precede matrix so DXCC universe
+# is populated before wanted list computation in _fetch_matrix().
 ENDPOINT_INTERVALS = {
+    ENDPOINT_MOST_WANTED: DEFAULT_MOST_WANTED_INTERVAL,
     ENDPOINT_MATRIX: DEFAULT_MATRIX_INTERVAL,
     ENDPOINT_WATCH: DEFAULT_WATCH_INTERVAL,
-    ENDPOINT_MOST_WANTED: DEFAULT_MOST_WANTED_INTERVAL,
     ENDPOINT_EXPEDITIONS: DEFAULT_EXPEDITIONS_INTERVAL,
     ENDPOINT_LIVESTREAMS: DEFAULT_LIVESTREAMS_INTERVAL,
     ENDPOINT_ACTIVITY: DEFAULT_ACTIVITY_INTERVAL,
@@ -93,6 +100,11 @@ class ClubLogData:
     dxcc_confirmed_total: int = 0
     dxcc_verified_total: int = 0
 
+    # Wanted list (v0.3.0)
+    dxcc_needed_count: int = 0
+    dxcc_needed_band_count: int = 0
+    dxcc_wanted_list: str = ""
+
     # Health tracking
     last_successful_fetch: dict[str, float] = field(default_factory=dict)
     consecutive_errors: dict[str, int] = field(default_factory=dict)
@@ -120,6 +132,14 @@ class ClubLogCoordinator(DataUpdateCoordinator[ClubLogData]):
         self._api_key = entry.data[CONF_API_KEY]
         self._email = entry.data[CONF_EMAIL]
         self._app_password = entry.data[CONF_APP_PASSWORD]
+
+        # Wanted list options (v0.3.0)
+        self._wanted_threshold = entry.options.get(
+            CONF_WANTED_THRESHOLD, DEFAULT_WANTED_THRESHOLD
+        )
+        self._tracked_bands = entry.options.get(
+            CONF_TRACKED_BANDS, DEFAULT_TRACKED_BANDS
+        )
 
         # Per-endpoint next-fetch timestamps — all due immediately on first cycle.
         # Sequential async fetches within one cycle already avoid API burst.
@@ -265,6 +285,19 @@ class ClubLogCoordinator(DataUpdateCoordinator[ClubLogData]):
         self._data.dxcc_worked_total = len(worked)
         self._data.dxcc_confirmed_total = len(confirmed)
         self._data.dxcc_verified_total = len(verified)
+
+        # Compute wanted list (v0.3.0)
+        dxcc_universe = (
+            set(self._data.most_wanted.values())
+            if self._data.most_wanted
+            else set()
+        )
+        wanted = compute_wanted_list(
+            matrix, dxcc_universe, self._tracked_bands, self._wanted_threshold
+        )
+        self._data.dxcc_wanted_list = format_wanted_list(wanted)
+        self._data.dxcc_needed_band_count = len(wanted)
+        self._data.dxcc_needed_count = len({dxcc for dxcc, _ in wanted})
 
     async def _fetch_watch(self, session: Any, headers: dict[str, str]) -> None:
         """Fetch watch/monitor data."""

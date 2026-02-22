@@ -3,7 +3,7 @@
 import os
 import sys
 
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 USER_AGENT = f"clublog-ha-bridge/{VERSION}"
 
 
@@ -48,6 +48,14 @@ MOST_WANTED_INTERVAL = str_to_int(os.environ.get("MOST_WANTED_INTERVAL", "604800
 ACTIVITY_INTERVAL = str_to_int(os.environ.get("ACTIVITY_INTERVAL", "86400"), 86400)
 EXPEDITIONS_INTERVAL = str_to_int(os.environ.get("EXPEDITIONS_INTERVAL", "3600"), 3600)
 LIVESTREAMS_INTERVAL = str_to_int(os.environ.get("LIVESTREAMS_INTERVAL", "600"), 600)
+
+# Wanted list (v0.3.0)
+WANTED_THRESHOLD = os.environ.get("WANTED_THRESHOLD", "any").strip().lower()
+TRACKED_BANDS = [
+    b.strip().lower()
+    for b in os.environ.get("TRACKED_BANDS", "160m,80m,40m,20m,15m,10m").split(",")
+    if b.strip()
+]
 
 # Jitter
 JITTER_FACTOR = 0.1

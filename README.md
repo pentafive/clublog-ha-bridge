@@ -7,6 +7,7 @@
   <a href="https://github.com/pentafive/clublog-ha-bridge/releases"><img src="https://img.shields.io/github/v/release/pentafive/clublog-ha-bridge" alt="GitHub Release"></a>
   <a href="https://github.com/pentafive/clublog-ha-bridge/blob/main/LICENSE"><img src="https://img.shields.io/github/license/pentafive/clublog-ha-bridge" alt="License"></a>
   <a href="https://github.com/pentafive/clublog-ha-bridge/actions/workflows/hacs-validation.yml"><img src="https://github.com/pentafive/clublog-ha-bridge/actions/workflows/hacs-validation.yml/badge.svg" alt="HACS Validation"></a>
+  <a href="https://github.com/pentafive/clublog-ha-bridge/actions/workflows/hassfest.yml"><img src="https://github.com/pentafive/clublog-ha-bridge/actions/workflows/hassfest.yml/badge.svg" alt="Hassfest"></a>
 </p>
 
 Home Assistant integration for [ClubLog](https://clublog.org), the amateur radio community's premier DX logging and analysis platform. Track your DXCC progress across bands and modes, monitor propagation conditions, follow active DXpeditions, and automatically generate "still needed" watchlists that feed into [pskr-ha-bridge](https://github.com/pentafive/pskr-ha-bridge) and [wspr-ha-bridge](https://github.com/pentafive/wspr-ha-bridge) for real-time spot alerting.
@@ -18,11 +19,13 @@ Home Assistant integration for [ClubLog](https://clublog.org), the amateur radio
 ## Features
 
 - **DXCC Progress Tracking** — Worked, confirmed, and verified entity counts
+- **DXCC Wanted List** — Computes "still needed" DXCC/band pairs for pskr-ha-bridge and wspr-ha-bridge
 - **Most Wanted Rankings** — Global most wanted DXCC entity list with top 10 in attributes
 - **Active Expeditions** — Track current DXpeditions with QSO counts
 - **Callsign Monitor** — Activity summary (total QSOs, expedition status, OQRS, last upload)
 - **Livestreams** — Active ClubLog livestreams with callsigns and URLs
 - **Band Activity** — Propagation data based on actual logged QSOs
+- **Options Flow** — Configure confirmation threshold and tracked bands via HA UI
 - **API Health** — Connectivity binary sensor with per-endpoint error tracking
 
 ## Installation
@@ -78,6 +81,8 @@ All intervals include ±10% jitter to avoid synchronized polling bursts.
 | `sensor.clublog_dxcc_worked` | Total DXCC entities worked |
 | `sensor.clublog_dxcc_confirmed` | Total DXCC entities confirmed |
 | `sensor.clublog_dxcc_verified` | Total DXCC entities verified (LoTW) |
+| `sensor.clublog_dxcc_needed` | DXCC entities with at least one needed band |
+| `sensor.clublog_dxcc_needed_bands` | Total DXCC/band slots still needed (wanted list in attributes) |
 
 ### Expeditions & Livestreams
 

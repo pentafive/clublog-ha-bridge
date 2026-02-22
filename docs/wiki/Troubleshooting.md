@@ -92,6 +92,26 @@ ClubLog distinguishes between your **login password** (used to sign in to clublo
 - Zero is valid if no expeditions are currently active
 - Check attributes for the expedition list
 
+### Wanted List Shows All Entities as Needed
+
+**Symptoms:** `sensor.clublog_dxcc_needed` shows 340 (all most wanted entities).
+
+**This is normal** if your worked DXCC entities don't overlap with the most wanted list. The most wanted list contains the ~340 rarest DXCC entities. If you've worked 50-100 common entities, none of them may appear in the most wanted universe.
+
+**If you expect overlap:**
+1. **Check the threshold** — Settings > Devices & Services > ClubLog > Configure. With threshold "Any", only entities completely absent from your matrix are needed. With "Unconfirmed" or "Unverified", worked-but-unconfirmed entities also count as needed.
+2. **Check tracked bands** — Only bands you've selected are checked. If you worked an entity on 6m but only track 20m/40m, it won't count.
+3. **Wait for both endpoints** — The wanted list requires both the DXCC matrix and most wanted data. On first startup, both must complete before the list is meaningful.
+
+### Wanted List Not Updating After Options Change
+
+**Symptoms:** Changed threshold or bands in Configure but sensor values didn't change.
+
+The integration reloads automatically when options change, which triggers a fresh API fetch. If values don't update:
+1. **Wait 60 seconds** — The reload triggers a new fetch cycle
+2. **Check logs** — Look for "Fetched matrix successfully" after the options change
+3. **Restart HA** — As a last resort, restart Home Assistant
+
 ### Activity Data Timeout
 
 **Symptoms:** Band activity sensor fails to update, logs show timeout errors.
@@ -178,7 +198,7 @@ DEBUG_MODE=True
 2. **Enable debug logging** and capture relevant logs
 3. **Open new issue** with:
    - Home Assistant version
-   - Integration version (0.2.0)
+   - Integration version (check in Settings > Devices & Services > ClubLog)
    - Deployment method (HACS or Docker)
    - Debug logs (scrub API keys and passwords!)
    - Steps to reproduce

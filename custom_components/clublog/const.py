@@ -1,7 +1,7 @@
 """Constants for the ClubLog HA Bridge integration."""
 
 DOMAIN = "clublog"
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 USER_AGENT = f"clublog-ha-bridge/{VERSION}"
 
 # Jitter and timing
@@ -53,6 +53,18 @@ DXCC_MODE_DATA = 3
 DXCC_STATUS_CONFIRMED = 1
 DXCC_STATUS_WORKED = 2
 DXCC_STATUS_VERIFIED = 3
+
+# Wanted list configuration
+CONF_WANTED_THRESHOLD = "wanted_threshold"
+CONF_TRACKED_BANDS = "tracked_bands"
+DEFAULT_WANTED_THRESHOLD = "any"
+DEFAULT_TRACKED_BANDS = ["160m", "80m", "40m", "20m", "15m", "10m"]
+
+# All HF bands tracked by ClubLog
+HF_BANDS = [
+    "160m", "80m", "60m", "40m", "30m",
+    "20m", "17m", "15m", "12m", "10m", "6m",
+]
 
 # MQTT discovery (Docker mode)
 DEFAULT_HA_DISCOVERY_PREFIX = "homeassistant"

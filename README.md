@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace"><img src="https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg" alt="Home Assistant Marketplace"></a>
   <a href="https://github.com/pentafive/clublog-ha-bridge/releases"><img src="https://img.shields.io/github/v/release/pentafive/clublog-ha-bridge" alt="GitHub Release"></a>
   <a href="https://github.com/pentafive/clublog-ha-bridge/blob/main/LICENSE"><img src="https://img.shields.io/github/license/pentafive/clublog-ha-bridge" alt="License"></a>
   <a href="https://github.com/pentafive/clublog-ha-bridge/actions/workflows/hacs-validation.yml"><img src="https://github.com/pentafive/clublog-ha-bridge/actions/workflows/hacs-validation.yml/badge.svg" alt="HACS Validation"></a>
@@ -30,13 +30,23 @@ Home Assistant integration for [ClubLog](https://clublog.org), the amateur radio
 
 ## Installation
 
-### Option A: HACS Integration (Recommended)
+### Option A: Home Assistant Integration (Recommended)
 
-1. Install [HACS](https://hacs.xyz/) if not already installed
-2. Add this repository as a custom repository in HACS
-3. Install "ClubLog HA Bridge"
-4. Restart Home Assistant
-5. Go to Settings > Devices & Services > Add Integration > ClubLog
+<!-- ha-marketplace:exclude-start -->
+Install it from the Home Assistant Marketplace:
+
+1. Open **Settings > Marketplace** and select **Add from link**
+2. Enter `https://github.com/pentafive/clublog-ha-bridge` and select **Add**
+3. Open "ClubLog HA Bridge" in the list and select **Install**
+4. Restart Home Assistant if asked
+
+On Home Assistant older than 2026.11, use HACS instead: add the same URL under **Custom repositories** as an Integration, install it, and restart.
+
+Then set it up:
+<!-- ha-marketplace:exclude-end -->
+
+1. Go to Settings > Devices & Services > Add Integration
+2. Search for "ClubLog" and configure
 
 ### Option B: Docker/MQTT Bridge
 

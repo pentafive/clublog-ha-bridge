@@ -13,14 +13,14 @@ This page provides Home Assistant dashboard examples for the ClubLog integration
 - [Automations](#automations)
 - [Entity Mapping (Docker vs HACS)](#entity-mapping-docker-vs-hacs)
 
-## Required HACS Frontend Cards
+## Required Frontend Cards
 
-For the full dashboard experience, install these cards from HACS:
+For the full dashboard experience, install these cards from the Marketplace (HACS on Home Assistant older than 2026.11):
 
 | Card | Purpose | Install |
 |------|---------|---------|
-| [mushroom](https://github.com/piitaya/lovelace-mushroom) | Modern entity cards, chips, titles | HACS > Frontend |
-| [mini-graph-card](https://github.com/kalkih/mini-graph-card) | Simple trend charts | HACS > Frontend |
+| [mushroom](https://github.com/piitaya/lovelace-mushroom) | Modern entity cards, chips, titles | Marketplace > Dashboards |
+| [mini-graph-card](https://github.com/kalkih/mini-graph-card) | Simple trend charts | Marketplace > Dashboards |
 
 **Minimum requirement:** The basic entities card works without custom cards.
 

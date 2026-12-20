@@ -6,6 +6,9 @@ ClubLogData dataclass structure.
 """
 
 import pytest
+from datetime import UTC, datetime
+
+from custom_components.clublog.sensor import parse_clublog_time
 
 
 class _FakeData:
@@ -90,7 +93,9 @@ SENSORS = {
     },
     "watch_last_upload": {
         "value_fn": lambda data: (
-            data.watch.get("clublog_info", {}).get("last_clublog_upload")
+            parse_clublog_time(
+                data.watch.get("clublog_info", {}).get("last_clublog_upload")
+            )
             if data.watch
             else None
         ),
@@ -240,7 +245,7 @@ class TestWatchSensors:
 
     def test_last_upload(self, sample_watch):
         data = _FakeData(watch=sample_watch)
-        assert _val("watch_last_upload", data) == "2026-02-01 14:30:00"
+        assert _val("watch_last_upload", data) == datetime(2026, 2, 1, 14, 30, tzinfo=UTC)
 
     def test_last_upload_empty(self):
         data = _FakeData()

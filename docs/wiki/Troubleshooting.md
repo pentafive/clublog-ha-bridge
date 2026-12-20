@@ -7,7 +7,7 @@
 **Symptoms:** Integration added but no sensors show up in Home Assistant.
 
 **Solutions:**
-1. **Restart Home Assistant** — Required after initial HACS installation
+1. **Restart Home Assistant** — Required after installing with HACS; the Marketplace asks for it when needed
 2. **Check credentials** — Verify API key, email, and Application Password are correct
 3. **Check logs** — Look for ClubLog errors in Home Assistant logs
 4. **Wait for first poll** — Endpoints are staggered on startup (5-second intervals between each)
@@ -122,13 +122,21 @@ The `activity_json.php` endpoint can timeout (504) if called without the `lastye
 2. **Increase timeout** — This is an infrequent endpoint (daily default)
 3. **G7VJR notes** — This data is only updated a few times per year, so daily polling is sufficient
 
-## HACS Specific Issues
+## Sensor Issues
+
+### Last Upload shows no value, with "Invalid datetime" in the log
+
+**Cause:** Fixed in v0.3.1. Earlier versions passed ClubLog's upload time to Home Assistant as plain text, which Home Assistant rejects for a timestamp sensor.
+
+**Solution:** Update to v0.3.1 or later. ClubLog reports the time without a zone; the sensor treats it as UTC.
+
+## Installation Issues
 
 ### Integration Not Found After Install
 
 1. Fully restart Home Assistant (not just reload)
 2. Clear browser cache
-3. Check HACS download completed successfully
+3. Check that ClubLog HA Bridge is listed as installed under Settings > Marketplace (HACS on Home Assistant older than 2026.11)
 
 ### "Custom Repository" Error
 

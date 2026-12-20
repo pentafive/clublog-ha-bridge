@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -21,6 +22,25 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import ATTRIBUTION, CONF_CALLSIGN, DOMAIN, VERSION
 from .coordinator import ClubLogCoordinator, ClubLogData
+
+
+def parse_clublog_time(value: Any) -> datetime | None:
+    """Turn a ClubLog timestamp into an aware datetime.
+
+    ClubLog sends "YYYY-MM-DD HH:MM:SS" with no zone; its times are UTC.
+    A timestamp sensor must return an aware datetime, never a string.
+    Anything unreadable (including "0000-00-00 00:00:00" for "never")
+    becomes None.
+    """
+    if not value:
+        return None
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=UTC)
+    try:
+        parsed = datetime.fromisoformat(str(value).strip().replace(" ", "T", 1))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -147,7 +167,9 @@ SENSOR_DESCRIPTIONS: tuple[ClubLogSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TIMESTAMP,
         icon="mdi:cloud-upload",
         value_fn=lambda data: (
-            data.watch.get("clublog_info", {}).get("last_clublog_upload")
+            parse_clublog_time(
+                data.watch.get("clublog_info", {}).get("last_clublog_upload")
+            )
             if data.watch
             else None
         ),

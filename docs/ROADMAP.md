@@ -37,11 +37,10 @@ Future enhancements for clublog-ha-bridge.
 
 ## v1.0.0 — Stable Release
 
-- [ ] **HACS default registration** — Submit to hacs/default
-- [ ] **HA brands submission** — Submit icon/logo to home-assistant/brands
+- [ ] **Default catalog registration** — Submit to hacs/default (the catalog behind the Home Assistant Marketplace)
+- [x] **Brand images** — Shipped in `custom_components/clublog/brand/` since v0.3.1. The home-assistant/brands route (PR #9436) was closed; custom integrations carry their own images since Home Assistant 2026.3
 - [ ] **Community posts** — HA Community, QRZ Forums
 - [ ] **LinkedIn post** — Portfolio announcement
-- [ ] **Full documentation** — Complete wiki, example automations, dashboard templates
 
 ## Future Considerations
 

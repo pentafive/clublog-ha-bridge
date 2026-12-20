@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-20
+
+### Fixed
+- **Last Upload sensor** — The sensor is a timestamp, but it passed ClubLog's upload time to Home Assistant as plain text. Once ClubLog reported an upload, Home Assistant rejected the state on every update (`ValueError: Invalid datetime`). The time is now parsed and treated as UTC; "never uploaded" and unreadable values show as unknown.
+
+### Added
+- **Marketplace metadata** — `categories` and `connectivity` in the manifest, and brand images in `custom_components/clublog/brand/` so the Home Assistant Marketplace can show them before install.
+- Tests that check the sensor's value through the integration's own code, and that Home Assistant accepts it.
+
+### Changed
+- Minimum Home Assistant version is now **2024.12** (`hacs.json`), the first release that provides what the options flow uses.
+- README and wiki install steps describe the Home Assistant Marketplace (HACS on Home Assistant older than 2026.11).
+- CI runs the tests with Home Assistant installed, on pushes and pull requests to `main`, with weekly and manual runs of the validation workflows.
+- Docker bridge: removed the obsolete `version` key from `docker-compose.yaml`; `pyproject.toml` requires Python 3.10 or newer and carries the release version.
+
+---
+
 ## [0.3.0] - 2026-02-22
 
 ### Added

@@ -1,13 +1,15 @@
 {
   "domain": "clublog",
   "name": "ClubLog HA Bridge",
+  "categories": ["diy_makers.web_data_connectors"],
   "codeowners": ["@pentafive"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "dependencies": [],
   "documentation": "https://github.com/pentafive/clublog-ha-bridge",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/pentafive/clublog-ha-bridge/issues",
   "requirements": [],
-  "version": "0.3.0"
+  "version": "0.3.1"
 }

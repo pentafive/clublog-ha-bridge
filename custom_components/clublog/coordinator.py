@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
-from aiohttp import ClientResponseError
+from aiohttp import ClientError, ClientResponseError
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -71,6 +71,50 @@ def _jittered_interval(base: float) -> float:
     """Apply jitter to an interval: base ± JITTER_FACTOR * base."""
     jitter = base * JITTER_FACTOR
     return base + random.uniform(-jitter, jitter)
+
+
+def describe_error(err: Exception) -> str:
+    """Say what went wrong, for the log and the API Status attributes.
+
+    ClubLog takes the API key, email and password in the address, and some errors
+    include the address in their text. So never use the error's own text here.
+    """
+    if isinstance(err, ClientResponseError):
+        return f"HTTP {err.status}"
+    if isinstance(err, TimeoutError):
+        return "ClubLog did not answer in time"
+    if isinstance(err, ClientError):
+        return f"Could not connect to ClubLog ({type(err).__name__})"
+    if isinstance(err, ValueError):
+        return "ClubLog's answer could not be read"
+    return f"Unexpected error ({type(err).__name__})"
+
+
+def parse_matrix(answer: Any) -> dict[str, dict[str, Any]]:
+    """Return ClubLog's DXCC matrix, or raise ValueError if the answer is something else.
+
+    An account without any QSOs can come back as an empty list.
+    """
+    if answer == []:
+        return {}
+    if isinstance(answer, dict) and all(isinstance(bands, dict) for bands in answer.values()):
+        return answer
+    raise ValueError("not a DXCC matrix")
+
+
+def matrix_params(
+    callsign: str, api_key: str, email: str, app_password: str
+) -> dict[str, str]:
+    """Return the parameters for the DXCC matrix, which needs every credential."""
+    return {
+        "call": callsign,
+        "api": api_key,
+        "email": email,
+        "password": app_password,
+        "mode": "0",
+        "date": "0",
+        "sat": "0",
+    }
 
 
 @dataclass
@@ -205,22 +249,22 @@ class ClubLogCoordinator(DataUpdateCoordinator[ClubLogData]):
                     break
                 prev_errors = self._data.consecutive_errors.get(endpoint, 0)
                 self._data.consecutive_errors[endpoint] = prev_errors + 1
-                self._data.last_error[endpoint] = str(err)
+                self._data.last_error[endpoint] = describe_error(err)
                 _LOGGER.warning(
                     "Error fetching %s (attempt %d): %s",
                     endpoint,
                     prev_errors + 1,
-                    err,
+                    describe_error(err),
                 )
             except Exception as err:
                 prev_errors = self._data.consecutive_errors.get(endpoint, 0)
                 self._data.consecutive_errors[endpoint] = prev_errors + 1
-                self._data.last_error[endpoint] = str(err)
+                self._data.last_error[endpoint] = describe_error(err)
                 _LOGGER.warning(
                     "Error fetching %s (attempt %d): %s",
                     endpoint,
                     prev_errors + 1,
-                    err,
+                    describe_error(err),
                 )
 
             # Schedule next fetch with jitter regardless of success/failure
@@ -253,19 +297,13 @@ class ClubLogCoordinator(DataUpdateCoordinator[ClubLogData]):
 
     async def _fetch_matrix(self, session: Any, headers: dict[str, str]) -> None:
         """Fetch DXCC matrix and compute stats."""
-        params = {
-            "call": self._callsign,
-            "api": self._api_key,
-            "email": self._email,
-            "password": self._app_password,
-            "mode": "0",
-            "date": "0",
-            "sat": "0",
-        }
+        params = matrix_params(
+            self._callsign, self._api_key, self._email, self._app_password
+        )
         url = f"{CLUBLOG_API_BASE}{CLUBLOG_MATRIX_ENDPOINT}"
         async with session.get(url, params=params, headers=headers) as resp:
             resp.raise_for_status()
-            matrix = await resp.json(content_type=None)
+            matrix = parse_matrix(await resp.json(content_type=None))
 
         self._data.dxcc_matrix = matrix
 

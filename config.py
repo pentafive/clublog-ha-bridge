@@ -3,7 +3,7 @@
 import os
 import sys
 
-VERSION = "0.3.0"
+VERSION = "0.3.2"
 USER_AGENT = f"clublog-ha-bridge/{VERSION}"
 
 

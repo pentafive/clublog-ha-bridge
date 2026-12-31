@@ -48,6 +48,10 @@ logging.basicConfig(
 )
 log = logging.getLogger("clublog-ha-bridge")
 
+# With DEBUG_MODE on, urllib3 would log every address, and those contain the API key,
+# email and password.
+logging.getLogger("urllib3").setLevel(logging.WARNING)
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -63,6 +67,28 @@ DEVICE_CONFIG = {
     "sw_version": VERSION,
     "configuration_url": "https://clublog.org",
 }
+
+
+def describe_error(err: Exception) -> str:
+    """Say what went wrong, for the log.
+
+    ClubLog takes the API key, email and password in the address, and errors from
+    requests include the address in their text. So never log the error itself.
+    """
+    if isinstance(err, requests.exceptions.HTTPError):
+        status = err.response.status_code if err.response is not None else "error"
+        return f"HTTP {status}"
+    if isinstance(err, requests.exceptions.Timeout):
+        return "ClubLog did not answer in time"
+    if isinstance(err, ValueError):
+        return "ClubLog's answer could not be read"
+    if isinstance(err, requests.exceptions.RequestException):
+        return f"Could not connect to ClubLog ({type(err).__name__})"
+    trace = err.__traceback__
+    while trace and trace.tb_next:
+        trace = trace.tb_next
+    where = f", line {trace.tb_lineno}" if trace else ""
+    return f"Unexpected error ({type(err).__name__}{where})"
 
 
 def _jittered(interval: float) -> float:
@@ -108,7 +134,12 @@ def fetch_dxcc_matrix() -> dict:
         f"{CLUBLOG_API_BASE}/json_dxccchart.php", params=params, timeout=30
     )
     resp.raise_for_status()
-    return resp.json()
+    matrix = resp.json()
+    if matrix == []:  # an account without QSOs can come back as an empty list
+        return {}
+    if not isinstance(matrix, dict):
+        raise ValueError("not a DXCC matrix")
+    return matrix
 
 
 def fetch_most_wanted() -> dict:
@@ -406,12 +437,12 @@ def main():
                     consecutive_errors[endpoint] = (
                         consecutive_errors.get(endpoint, 0) + 1
                     )
-                    log.exception("Error fetching %s", endpoint)
-                except Exception:
+                    log.error("Error fetching %s: %s", endpoint, describe_error(err))
+                except Exception as err:
                     consecutive_errors[endpoint] = (
                         consecutive_errors.get(endpoint, 0) + 1
                     )
-                    log.exception("Error fetching %s", endpoint)
+                    log.error("Error fetching %s: %s", endpoint, describe_error(err))
                 finally:
                     # Schedule next fetch with jitter (only if not in 403 backoff)
                     if backoff_until <= now_mono:

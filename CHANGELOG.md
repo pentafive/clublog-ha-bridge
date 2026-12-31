@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-12-30
+
+### Security
+- **Credentials could end up in the log and in a sensor attribute.** When ClubLog answered with an HTTP error other than 403, the message included the full address of the request, with your API key and, for the DXCC matrix, your email and Application Password. It was written to the log and to the API Status sensor's `..._last_error` attributes, which the recorder keeps. Messages now only say what went wrong, such as `HTTP 500`.
+- **The Docker bridge** wrote the same address to its log, also when it could not connect, and for every request with `DEBUG_MODE` on. Fixed as well.
+- **What to do:** look for `password=` or `api=` in your Home Assistant or container log, and in the API Status sensor's history. If you find them, or have shared a log, replace your Application Password (and ask ClubLog about the API key). Updating does not remove what is already in old logs, history and backups; a new password makes it useless.
+
+### Added
+- **Reconfigure** changes the API key, email or Application Password without setting up the integration again. It is in the menu next to your callsign on the integration's page.
+- Setup checks your details with ClubLog, so a typo shows up right away. It sends one request each time you submit the form. Reconfigure does the same.
+
+### Changed
+- The API key and Application Password are masked while you type them.
+- Spaces around what you enter during setup are removed.
+
+### Fixed
+- An empty list instead of a DXCC table is now read as an account without QSOs, not reported as an error.
+
+---
+
 ## [0.3.1] - 2026-12-20
 
 ### Fixed

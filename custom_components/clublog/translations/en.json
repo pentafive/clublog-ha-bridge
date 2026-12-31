@@ -16,6 +16,20 @@
           "email": "Email address associated with your ClubLog account",
           "app_password": "Application Password — NOT your main login password. Create one at clublog.org/edituser.php?tab=6"
         }
+      },
+      "reconfigure": {
+        "title": "ClubLog Account",
+        "description": "Change the credentials for {callsign}. They are checked with ClubLog before they are saved.",
+        "data": {
+          "api_key": "API Key",
+          "email": "Email",
+          "app_password": "Application Password"
+        },
+        "data_description": {
+          "api_key": "Leave empty to keep the current one",
+          "email": "Email address associated with your ClubLog account",
+          "app_password": "Leave empty to keep the current one. Create a new one at clublog.org/edituser.php?tab=6"
+        }
       }
     },
     "error": {
@@ -23,11 +37,12 @@
       "api_key_required": "API key is required.",
       "email_required": "Email address is required.",
       "app_password_required": "Application Password is required (not your main login password).",
-      "cannot_connect": "Unable to connect to ClubLog. Check your credentials.",
-      "invalid_auth": "Invalid authentication. Check your API key, email, and Application Password."
+      "cannot_connect": "Could not get an answer from ClubLog. Try again in a few minutes.",
+      "invalid_auth": "ClubLog refused these details. Check the callsign, API key, email, and Application Password before trying again: ClubLog can block your address after repeated failures."
     },
     "abort": {
-      "already_configured": "This callsign is already configured"
+      "already_configured": "This callsign is already configured",
+      "reconfigure_successful": "Your credentials work and have been saved."
     }
   },
   "options": {

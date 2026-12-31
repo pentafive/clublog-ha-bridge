@@ -62,7 +62,7 @@ ClubLog distinguishes between your **login password** (used to sign in to clublo
 1. Log in to [clublog.org](https://clublog.org)
 2. Go to [Settings > Application Passwords](https://clublog.org/edituser.php?tab=6)
 3. Generate a new Application Password
-4. Copy it into the integration configuration
+4. In Home Assistant, go to Settings > Devices & Services > ClubLog HA Bridge, open the menu next to your callsign, choose **Reconfigure**, and paste it there (Docker: `CLUBLOG_APP_PASSWORD` in `.env`)
 
 **Why Application Passwords?**
 - Can be revoked independently without changing your login

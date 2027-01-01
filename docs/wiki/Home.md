@@ -27,8 +27,8 @@ Welcome to the ClubLog HA Bridge wiki!
 ### Installation
 
 1. **Home Assistant integration (Recommended)**
-   - Open Settings > Marketplace, select **Add from link** and enter `https://github.com/pentafive/clublog-ha-bridge` (on Home Assistant older than 2026.11: HACS > Custom repositories, type Integration)
-   - Install "ClubLog HA Bridge"
+   - Open Settings > Marketplace (Home Assistant 2026.11 or newer; on older versions, open HACS)
+   - Search for "ClubLog HA Bridge" and install it
    - Restart Home Assistant if asked (HACS always needs a restart)
    - Add via Settings > Devices & Services > ClubLog
    - Requires Home Assistant 2024.12 or newer

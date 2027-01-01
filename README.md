@@ -35,12 +35,9 @@ Home Assistant integration for [ClubLog](https://clublog.org), the amateur radio
 <!-- ha-marketplace:exclude-start -->
 Install it from the Home Assistant Marketplace:
 
-1. Open **Settings > Marketplace** and select **Add from link**
-2. Enter `https://github.com/pentafive/clublog-ha-bridge` and select **Add**
-3. Open "ClubLog HA Bridge" in the list and select **Install**
-4. Restart Home Assistant if asked
-
-On Home Assistant older than 2026.11, use HACS instead: add the same URL under **Custom repositories** as an Integration, install it, and restart.
+1. Open **Settings > Marketplace** (Home Assistant 2026.11 or newer; on older versions, open **HACS**)
+2. Search for "ClubLog HA Bridge" and install it
+3. Restart Home Assistant if asked (HACS always needs a restart)
 
 Then set it up:
 <!-- ha-marketplace:exclude-end -->
